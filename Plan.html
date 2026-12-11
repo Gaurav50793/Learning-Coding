@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan B: Python, C, Java, Python</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222633;
+    --border: #2e3345;
+    --text: #e2e8f0;
+    --muted: #8b95a8;
+    --accent: #6d8cff;
+    --accent-dim: #2a3166;
+    --green: #34d399;
+    --green-dim: #0d3327;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --code-bg: #0c0e14;
+    --code-text: #c9d1e3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, #131722 0%, #1a2040 100%);
+    padding: 2.2rem 1.2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    color: #fff;
+    letter-spacing: -.02em;
+  }
+  header p { margin: 0; color: var(--muted); }
+
+  /* ── Sticky progress bar ───────────────── */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    align-items: center;
+    padding: .55rem 1.2rem;
+    background: rgba(15,17,23,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .track {
+    flex: 1;
+    min-width: 120px;
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  #fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    transition: width .25s;
+    border-radius: 5px;
+  }
+  button {
+    font: inherit;
+    padding: .35rem .95rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+  }
+
+  /* ── Main ──────────────────────────────── */
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 1.2rem 2.5rem;
+  }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin: 1.3rem 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,.35);
+  }
+
+  /* ── Typography ────────────────────────── */
+  h2 {
+    margin: .2rem 0 .55rem;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: -.01em;
+  }
+  h3 {
+    margin: 1.3rem 0 .45rem;
+    font-size: 1.08rem;
+    color: var(--yellow);
+    font-weight: 600;
+  }
+  p, li { color: var(--text); }
+  ul, ol { padding-left: 1.35rem; }
+  li { margin: .25rem 0; }
+  strong { color: #fff; }
+  .meta { margin: 0 0 .65rem; color: var(--muted); font-size: .93rem; }
+
+  /* ── Links ─────────────────────────────── */
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; color: var(--yellow); }
+
+  /* ── Tables ────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .65rem 0;
+    font-size: .93rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .5rem .7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--yellow);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td { background: var(--surface); }
+
+  /* ── Inline code & pre ─────────────────── */
+  code {
+    background: var(--surface2);
+    padding: .12rem .35rem;
+    border-radius: 5px;
+    font-size: .88em;
+    color: var(--yellow);
+    border: 1px solid var(--border);
+  }
+  pre {
+    margin: .35rem 0 .9rem;
+    padding: 1rem 1.2rem;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: .855rem;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    border: none;
+    color: var(--code-text);
+    font-size: inherit;
+  }
+
+  /* ── Task list ─────────────────────────── */
+  .tasks {
+    list-style: none;
+    margin: .45rem 0;
+    padding: 0;
+  }
+  .tasks li {
+    padding: .38rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .tasks label {
+    display: flex;
+    gap: .65rem;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .tasks input {
+    margin-top: .42rem;
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--green);
+  }
+  .tasks input:checked + span {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  /* ── Note & Ready boxes ────────────────── */
+  .note {
+    margin: .85rem 0;
+    padding: .7rem 1rem;
+    border-left: 4px solid var(--accent);
+    background: rgba(109,140,255,.1);
+    border-radius: 0 8px 8px 0;
+  }
+  .ready {
+    margin: .85rem 0;
+    padding: .7rem 1rem;
+    border-left: 4px solid var(--green);
+    background: rgba(52,211,153,.08);
+    border-radius: 0 8px 8px 0;
+  }
+  .ready ul { margin: .35rem 0 0; }
+
+  /* ── Textarea ──────────────────────────── */
+  textarea {
+    width: 100%;
+    min-height: 75px;
+    padding: .55rem .75rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    resize: vertical;
+  }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(109,140,255,.25);
+  }
+
+  /* ── Scrollbar ─────────────────────────── */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ── Print (light fallback) ────────────── */
+  @media print {
+    body { background: #fff; color: #111; font-size: 11pt; }
+    .bar, .no-print { display: none; }
+    header {
+      background: none;
+      color: #000;
+      border-bottom: 2px solid #000;
+    }
+    header h1, header p, h2, h3, p, li, td, th, strong { color: #000; }
+    section {
+      border: none;
+      padding: 0;
+      box-shadow: none;
+      background: none;
+    }
+    pre {
+      background: #f4f4f4;
+      color: #111;
+      border: 1px solid #aaa;
+      white-space: pre-wrap;
+    }
+    pre code { color: #111; }
+    code {
+      background: #eee;
+      color: #111;
+      border: 1px solid #bbb;
+    }
+    th { background: #e8e8e8; color: #000; }
+    td { background: #fff; }
+    .note, .ready {
+      border-left: 3px solid #333;
+      background: #f5f5f5;
+    }
+    h2, h3 { break-after: avoid; }
+    tr, pre, .note, .ready, .tasks li { break-inside: avoid; }
+    table { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Plan B &mdash; Become a Good Coder</h1>
+  <p>Python &rarr; C &rarr; Java &rarr; Python &middot; flexible sessions of 30&ndash;90 minutes</p>
+</header>
+
+<div class="bar">
+  <strong id="count">0 tasks done</strong>
+  <div class="track"><div id="fill"></div></div>
+  <button type="button" id="print">Print / Save as PDF</button>
+  <button type="button" id="reset">Reset</button>
+</div>
+
+<main>
+
+<section>
+  <h2>The plan at a glance</h2>
+  <p>You learn one set of programming ideas in three languages. Each phase ends with a small working project. Progress is measured in <strong>checked tasks</strong>, not calendar dates.</p>
+  <table>
+    <tr><th>Phase</th><th>What you gain</th><th>Project</th><th>Rough size</th></tr>
+    <tr><td><strong>0. Setup</strong></td><td>Working tools and a place to keep your code</td><td>&ldquo;Hello, world!&rdquo; and a first Git commit</td><td>2&ndash;4 sessions</td></tr>
+    <tr><td><strong>1. Python basics</strong></td><td>Core logic: variables, conditions, loops, functions, lists</td><td>Quiz, guessing game, expense tracker</td><td>15&ndash;25 sessions</td></tr>
+    <tr><td><strong>2. C</strong></td><td>How data and memory work: types, arrays, pointers, files</td><td>Contact manager</td><td>40&ndash;60 sessions</td></tr>
+    <tr><td><strong>3. Java</strong></td><td>How to organize larger programs: classes, collections, exceptions</td><td>Library manager</td><td>40&ndash;60 sessions</td></tr>
+    <tr><td><strong>4. Python again + capstone</strong></td><td>Deeper Python, testing, and a comparison of all three languages</td><td>The same to-do app in Python, C and Java</td><td>40&ndash;60 sessions</td></tr>
+  </table>
+  <p class="note"><strong>Honest pace:</strong> the session counts are rough estimates. At about five sessions a week, the whole plan takes roughly 6&ndash;10 months. Going faster or slower is fine.</p>
+
+  <h3>Why this order</h3>
+  <ul>
+    <li><strong>Python first:</strong> its simple syntax lets you concentrate on logic and get working programs quickly.</li>
+    <li><strong>C second:</strong> you meet the same ideas again, plus the things Python hides: types, memory and compilation.</li>
+    <li><strong>Java third:</strong> the syntax resembles C, and you add classes and collections for organizing bigger programs.</li>
+    <li><strong>Python again:</strong> you return with a deeper understanding, add files, classes and tests, then build one app three times to compare tradeoffs.</li>
+  </ul>
+
+  <h3>The same idea in three languages</h3>
+  <p>Each program adds the numbers 1 to 20. The logic is identical; only the amount you must spell out changes.</p>
+  <strong>Python</strong>
+<pre><code>total = 0
+for n in range(1, 21):
+    total += n
+print("Sum:", total)</code></pre>
+  <strong>C</strong>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int total = 0;
+    for (int n = 1; n &lt;= 20; n++) {
+        total += n;
+    }
+    printf("Sum: %d\n", total);
+    return 0;
+}</code></pre>
+  <strong>Java</strong>
+<pre><code>public class Sum {
+    public static void main(String[] args) {
+        int total = 0;
+        for (int n = 1; n &lt;= 20; n++) {
+            total += n;
+        }
+        System.out.println("Sum: " + total);
+    }
+}</code></pre>
+</section>
+
+<section>
+  <h2>How every session works</h2>
+  <table>
+    <tr><th>Time you have</th><th>How to use it</th></tr>
+    <tr><td><strong>30 min</strong> (minimum)</td><td>5 review or carry-over &middot; 10 learn &middot; 15 code</td></tr>
+    <tr><td><strong>60 min</strong> (typical)</td><td>5 review &middot; 15 learn &middot; 35 code &middot; 5 test and write your next step</td></tr>
+    <tr><td><strong>90 min</strong> (maximum)</td><td>10 review &middot; 20 learn &middot; 45 code &middot; 15 test, debug and commit</td></tr>
+  </table>
+
+  <h3>Rules</h3>
+  <ul>
+    <li><strong>Carry-over comes first.</strong> Unfinished work becomes the first task of the next session, before anything new.</li>
+    <li><strong>End with one line:</strong> &ldquo;Next time: &hellip;&rdquo; naming the exact next small step.</li>
+    <li><strong>Stuck on one task for two sessions?</strong> Split it into a smaller task, or ask for a hint and show what you tried.</li>
+    <li><strong>Finished early?</strong> Pass the phase&rsquo;s ready check, then move on. Spend 15&ndash;20 minutes a week revisiting the previous language.</li>
+    <li><strong>Missed some days?</strong> Resume from the last unchecked task. Do not restart.</li>
+    <li><strong>More than three unfinished tasks piling up?</strong> Drop optional features and finish the core project.</li>
+    <li><strong>Rest</strong> at least one day a week.</li>
+  </ul>
+
+  <h3>Example of carrying work over</h3>
+  <table>
+    <tr><th>Session</th><th>What happens</th><th>&ldquo;Next time&rdquo; line</th></tr>
+    <tr><td>Monday, 30 min</td><td>Start the guessing game. The random number and one guess work.</td><td>Add the loop so the player can guess again.</td></tr>
+    <tr><td>Tuesday, 60 min</td><td>Carry-over first: add the loop and an attempt counter. Then begin error handling.</td><td>Finish <code>try / except</code> for non-number input.</td></tr>
+    <tr><td>Wednesday, 90 min</td><td>Carry-over first: finish error handling. Add the attempt limit, test and commit.</td><td>Start the expense tracker menu.</td></tr>
+  </table>
+
+  <h3>Next time</h3>
+  <textarea id="next" placeholder="Next time: (write your exact next small step here)"></textarea>
+  <p class="meta no-print">Checkmarks and this note are saved in this browser on this computer.</p>
+</section>
+
+<section>
+  <h2>Applications you need</h2>
+  <p>Install only what the current phase needs. Everything here is free.</p>
+  <table>
+    <tr><th>Tool</th><th>Needed from</th><th>Where to get it</th><th>Notes</th></tr>
+    <tr><td>Python 3</td><td>Phase 0</td><td><a href="https://www.python.org/downloads/">python.org</a></td><td>On Windows, if the installer offers an &ldquo;Add Python to PATH&rdquo; option, tick it.</td></tr>
+    <tr><td>VS Code</td><td>Phase 0</td><td><a href="https://code.visualstudio.com/">code.visualstudio.com</a></td><td>Add the Python extension now and the C/C++ extension in Phase 2.</td></tr>
+    <tr><td>Git</td><td>Phase 0</td><td><a href="https://git-scm.com/">git-scm.com</a></td><td>A GitHub account is optional until you want online backups.</td></tr>
+    <tr><td>C compiler</td><td>Phase 2</td><td>Windows: <a href="https://www.msys2.org/">MSYS2</a> with MinGW-w64 GCC, or WSL.<br>macOS: <code>xcode-select --install</code><br>Debian or Ubuntu: <code>sudo apt install build-essential</code></td><td>Check with <code>gcc --version</code>. Windows needs a few extra steps; follow the MSYS2 instructions.</td></tr>
+    <tr><td>JDK</td><td>Phase 3</td><td><a href="https://adoptium.net/">adoptium.net</a> (Eclipse Temurin)</td><td>Choose a current LTS release, such as 21. Check with <code>java --version</code>.</td></tr>
+    <tr><td>IntelliJ IDEA</td><td>Phase 3</td><td><a href="https://www.jetbrains.com/idea/">jetbrains.com/idea</a></td><td>The free edition is enough. VS Code with the Extension Pack for Java also works.</td></tr>
+  </table>
+
+  <h3>Folder layout</h3>
+<pre><code>coding-journey/
+  python/
+  c/
+  java/
+  projects/
+  notes/stuck-and-learned.md</code></pre>
+</section>
+
+<section>
+  <h2>Phase 0: Setup</h2>
+  <p class="meta">Goal: working tools and a first saved program &middot; about 2&ndash;4 sessions</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Install Python 3 and check it in a terminal with <code>python --version</code> (use <code>python3</code> on macOS or Linux; <code>py --version</code> also works on Windows).</span></label></li>
+    <li><label><input type="checkbox"><span>Install VS Code and its Python extension.</span></label></li>
+    <li><label><input type="checkbox"><span>Create the <code>coding-journey</code> folders shown above.</span></label></li>
+    <li><label><input type="checkbox"><span>Create <code>python/hello.py</code> containing <code>print("Hello, world!")</code>. Run it, then change the message.</span></label></li>
+    <li><label><input type="checkbox"><span>Create <code>notes/stuck-and-learned.md</code> and write your first &ldquo;Next time&rdquo; line.</span></label></li>
+    <li><label><input type="checkbox"><span>Install Git and set your identity: <code>git config --global user.name "Your Name"</code> and <code>git config --global user.email "you@example.com"</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Inside <code>coding-journey</code>, run <code>git init</code>, <code>git add .</code> and <code>git commit -m "First commit"</code>.</span></label></li>
+  </ul>
+  <p class="ready"><strong>Ready to move on when</strong> you can edit a Python file, run it, and commit the change.</p>
+</section>
+
+<section>
+  <h2>Phase 1: Python basics</h2>
+  <p class="meta">Goal: learn programming logic without fighting syntax &middot; about 15&ndash;25 sessions</p>
+
+  <h3>What you learn</h3>
+  <ul>
+    <li><strong>Variables:</strong> names for stored values, such as <code>score = 0</code>.</li>
+    <li><strong>Input and output:</strong> <code>input()</code> always returns text, so convert numbers with <code>int()</code> or <code>float()</code>.</li>
+    <li><strong>Conditions:</strong> <code>if / elif / else</code> decide which code runs.</li>
+    <li><strong>Loops:</strong> <code>for</code> repeats over a sequence; <code>while</code> repeats as long as a condition is true.</li>
+    <li><strong>Functions:</strong> named, reusable blocks that take parameters and return results.</li>
+    <li><strong>Lists:</strong> ordered collections that can grow, shrink and be looped over.</li>
+    <li><strong>Error handling:</strong> <code>try / except</code> lets a program recover from bad input.</li>
+  </ul>
+
+  <h3>Tasks</h3>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Practice <code>print</code>, comments and running a script.</span></label></li>
+    <li><label><input type="checkbox"><span>Use variables and <code>input()</code> to print a personalized greeting.</span></label></li>
+    <li><label><input type="checkbox"><span>Ask for two numbers, convert them, and print their sum.</span></label></li>
+    <li><label><input type="checkbox"><span>Use <code>if / elif / else</code> to report whether a number is positive, negative or zero.</span></label></li>
+    <li><label><input type="checkbox"><span>Use a <code>for</code> loop to print 1 to 20, then a <code>while</code> loop to add them up.</span></label></li>
+    <li><label><input type="checkbox"><span>Project 1: build a three-question quiz that keeps score.</span></label></li>
+    <li><label><input type="checkbox"><span>Move the repeated quiz code into a function.</span></label></li>
+    <li><label><input type="checkbox"><span>Store the quiz questions in a list and loop over it.</span></label></li>
+    <li><label><input type="checkbox"><span>Project 2: build a number-guessing game using <code>random.randint(1, 100)</code> and an attempt counter.</span></label></li>
+    <li><label><input type="checkbox"><span>Add <code>try / except</code> so that typing a word instead of a number does not crash the game.</span></label></li>
+    <li><label><input type="checkbox"><span>Add an attempt limit and a &ldquo;play again?&rdquo; option.</span></label></li>
+    <li><label><input type="checkbox"><span>Project 3: build an expense tracker with a menu to add an expense, list expenses and show the total.</span></label></li>
+    <li><label><input type="checkbox"><span>Test all three projects with an empty list, an invalid menu choice and an invalid number.</span></label></li>
+    <li><label><input type="checkbox"><span>Commit your work.</span></label></li>
+  </ul>
+
+  <h3>Projects</h3>
+  <ul>
+    <li><strong>Quiz:</strong> asks three questions, checks each answer and prints a final score.</li>
+    <li><strong>Guessing game:</strong> picks a random number, says &ldquo;too high&rdquo; or &ldquo;too low&rdquo;, counts and limits attempts, and offers a replay.</li>
+    <li><strong>Expense tracker:</strong> a menu that adds expenses, lists them and shows the total. Data may disappear when the program closes; saving to files comes later.</li>
+  </ul>
+
+  <h3>Common mistakes</h3>
+  <ul>
+    <li>Forgetting to convert input: <code>"5" + "5"</code> gives <code>"55"</code>, not 10.</li>
+    <li>Mixing up <code>=</code> (store a value) and <code>==</code> (compare two values).</li>
+    <li>Inconsistent indentation. Python uses indentation to decide which lines belong to a block.</li>
+    <li>A <code>while</code> loop that never ends because nothing inside it changes the condition.</li>
+  </ul>
+
+  <div class="ready"><strong>Ready to move on when you can:</strong>
+    <ul>
+      <li>Explain a variable, condition, loop, function and list in your own words.</li>
+      <li>Run your guessing game with a word as input without it crashing.</li>
+      <li>Add a small feature to a project without following a tutorial.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Phase 2: C fundamentals</h2>
+  <p class="meta">Goal: see how data and memory really work &middot; about 40&ndash;60 sessions</p>
+
+  <h3>What you learn</h3>
+  <ul>
+    <li><strong>Compiling:</strong> C code is translated into a program before it runs. Compile with <code>gcc -Wall -Wextra -o hello hello.c</code>, then run <code>./hello</code> (<code>.\hello.exe</code> in Windows PowerShell). The two <code>-W</code> options turn on warnings.</li>
+    <li><strong>Types:</strong> every variable has a declared type, such as <code>int</code>, <code>double</code> or <code>char</code>.</li>
+    <li><strong>Arrays:</strong> a fixed number of values stored side by side. C does not check whether an index is in range.</li>
+    <li><strong>Strings:</strong> arrays of <code>char</code> that end with a zero character, written <code>'\0'</code>.</li>
+    <li><strong>Pointers:</strong> variables that hold memory addresses. <code>&amp;x</code> is the address of <code>x</code>; <code>*p</code> is the value stored at the address in <code>p</code>.</li>
+    <li><strong>Dynamic memory:</strong> <code>malloc</code> asks for memory while the program runs and <code>free</code> gives it back. Each <code>malloc</code> needs exactly one matching <code>free</code>.</li>
+    <li><strong>Structs:</strong> a way to group related values, such as a contact&rsquo;s name and phone number, into one type.</li>
+    <li><strong>Files:</strong> open with <code>fopen</code>, read or write, then <code>fclose</code>. Always check whether <code>fopen</code> returned <code>NULL</code>.</li>
+  </ul>
+
+  <h3>Tasks</h3>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Install a C compiler, then compile and run &ldquo;Hello, world!&rdquo; with warnings turned on.</span></label></li>
+    <li><label><input type="checkbox"><span>Make a deliberate mistake, such as an unused variable, and read the warning the compiler gives.</span></label></li>
+    <li><label><input type="checkbox"><span>Use <code>printf</code>, variables and arithmetic to build a small calculator.</span></label></li>
+    <li><label><input type="checkbox"><span>Practice <code>if / else</code>, loops and functions by rewriting one Phase 1 exercise in C.</span></label></li>
+    <li><label><input type="checkbox"><span>Arrays: find the largest number in an array.</span></label></li>
+    <li><label><input type="checkbox"><span>Strings: read a line with <code>fgets</code>, remove the trailing newline and count its characters.</span></label></li>
+    <li><label><input type="checkbox"><span>Pointers: print the address of a variable, then write a <code>swap</code> function that changes two values through pointers.</span></label></li>
+    <li><label><input type="checkbox"><span>Dynamic memory: allocate an array with <code>malloc</code>, check for <code>NULL</code>, use it, and <code>free</code> it.</span></label></li>
+    <li><label><input type="checkbox"><span>Define a <code>struct Contact</code> and store several contacts in an array.</span></label></li>
+    <li><label><input type="checkbox"><span>Contact manager: build a menu with &ldquo;add contact&rdquo; and &ldquo;list contacts&rdquo;.</span></label></li>
+    <li><label><input type="checkbox"><span>Save contacts to a text file and load them when the program starts.</span></label></li>
+    <li><label><input type="checkbox"><span>Add search by name.</span></label></li>
+    <li><label><input type="checkbox"><span>Handle a missing file, an empty list and input that is too long.</span></label></li>
+    <li><label><input type="checkbox"><span>Tidy up, comment anything that is not obvious, and commit.</span></label></li>
+  </ul>
+
+  <h3>Project: contact manager</h3>
+  <ul>
+    <li>Menu: add, list, search by name, quit.</li>
+    <li>Contacts are saved to a text file and loaded on start.</li>
+    <li>It keeps working when the file does not exist yet, when the list is empty, and when someone types more than the buffer can hold.</li>
+    <li>A fixed-size array (for example, up to 100 contacts) is fine. Optional extras: delete, update, or a list that grows with <code>malloc</code> and <code>realloc</code>.</li>
+  </ul>
+
+  <h3>Common mistakes</h3>
+  <ul>
+    <li>Ignoring compiler warnings. Fix or understand each one.</li>
+    <li>Reading input with <code>gets</code> or an unlimited <code>scanf("%s")</code>. Both can write past the end of a buffer; use <code>fgets</code>.</li>
+    <li>Comparing strings with <code>==</code>. Use <code>strcmp</code>, which returns 0 when two strings match.</li>
+    <li>Off-by-one indexes: an array of 10 items has indexes 0 to 9.</li>
+    <li>Forgetting <code>free</code>, calling it twice, or using memory after freeing it.</li>
+  </ul>
+
+  <div class="ready"><strong>Ready to move on when you can:</strong>
+    <ul>
+      <li>Explain a pointer in one or two sentences and write a function that changes a value through one.</li>
+      <li>Compile your contact manager with warnings on and understand any that remain.</li>
+      <li>Close and reopen the contact manager without losing contacts or crashing.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Phase 3: Java and program structure</h2>
+  <p class="meta">Goal: organize larger programs with classes and collections &middot; about 40&ndash;60 sessions</p>
+
+  <h3>What you learn</h3>
+  <ul>
+    <li><strong>Classes and objects:</strong> a class is a blueprint; an object is one thing built from it. <code>Book</code> is a class; one particular book in your library is an object.</li>
+    <li><strong>Fields, constructors and methods:</strong> the data an object holds, how it is created, and what it can do.</li>
+    <li><strong>Encapsulation:</strong> keep fields <code>private</code> and change them only through methods, so an object cannot end up in an invalid state.</li>
+    <li><strong>Collections:</strong> <code>ArrayList</code> is a list that grows; <code>HashMap</code> finds a value quickly from a key.</li>
+    <li><strong>Exceptions:</strong> <code>try / catch</code> handles problems such as invalid input or a missing file.</li>
+    <li><strong>Interfaces and inheritance:</strong> ways for related classes to share behavior. Learn them with small examples and use them sparingly.</li>
+    <li><strong>Automatic memory management:</strong> Java reclaims unused objects for you, so there is no <code>free</code>.</li>
+  </ul>
+
+  <h3>Tasks</h3>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Install a JDK and IntelliJ IDEA, then run &ldquo;Hello, world!&rdquo;.</span></label></li>
+    <li><label><input type="checkbox"><span>Rewrite your calculator or guessing game in Java to learn the basic syntax.</span></label></li>
+    <li><label><input type="checkbox"><span>Write and call methods with parameters and return values.</span></label></li>
+    <li><label><input type="checkbox"><span>Create a <code>Book</code> class with fields, a constructor and methods.</span></label></li>
+    <li><label><input type="checkbox"><span>Encapsulation: make the fields <code>private</code> and add methods that keep the data valid.</span></label></li>
+    <li><label><input type="checkbox"><span>Store books in an <code>ArrayList</code>; add and list them.</span></label></li>
+    <li><label><input type="checkbox"><span>Search by title, then try a <code>HashMap</code> for finding a book by its ID.</span></label></li>
+    <li><label><input type="checkbox"><span>Use <code>try / catch</code> to handle invalid menu input.</span></label></li>
+    <li><label><input type="checkbox"><span>Save books to a file and load them again, handling a missing file.</span></label></li>
+    <li><label><input type="checkbox"><span>Try one small interface example, such as <code>Book</code> and <code>Magazine</code> both implementing <code>Borrowable</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Library manager: add borrow and return, refusing to lend a book that is already out.</span></label></li>
+    <li><label><input type="checkbox"><span>Make sure the data survives closing and reopening the program.</span></label></li>
+    <li><label><input type="checkbox"><span>Test invalid choices, an empty library and borrowing the same book twice.</span></label></li>
+    <li><label><input type="checkbox"><span>Refactor: rename unclear variables, split long methods, and commit.</span></label></li>
+  </ul>
+
+  <h3>Project: library manager</h3>
+  <ul>
+    <li>Menu: add, list, search, borrow, return, quit.</li>
+    <li>A book that is already borrowed cannot be borrowed again.</li>
+    <li>Books are saved to a file and loaded on start.</li>
+    <li>Invalid menu choices and a missing file are handled without a crash.</li>
+  </ul>
+
+  <h3>Common mistakes</h3>
+  <ul>
+    <li>Comparing strings with <code>==</code>. Use <code>.equals()</code>.</li>
+    <li>Naming a file differently from its public class: <code>Book</code> must live in <code>Book.java</code>.</li>
+    <li><code>NullPointerException</code>: using a variable that does not yet refer to an object.</li>
+    <li>Mixing <code>Scanner.nextInt()</code> with <code>nextLine()</code>, which leaves a stray line ending behind. Reading whole lines and converting with <code>Integer.parseInt</code> avoids this.</li>
+    <li>Making everything <code>static</code> instead of putting data and behavior inside objects.</li>
+  </ul>
+
+  <div class="ready"><strong>Ready to move on when you can:</strong>
+    <ul>
+      <li>Explain the difference between a class and an object using your own code.</li>
+      <li>Show that your library refuses invalid choices and double borrowing.</li>
+      <li>Close and reopen the program without losing books.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Phase 4: Python again and the capstone</h2>
+  <p class="meta">Goal: deepen Python, practice testing, and compare all three languages &middot; about 40&ndash;60 sessions</p>
+
+  <h3>What you learn</h3>
+  <ul>
+    <li><strong>Dictionaries:</strong> pairs of keys and values, similar to Java&rsquo;s <code>HashMap</code>.</li>
+    <li><strong>Files:</strong> <code>with open("tasks.txt") as f:</code> opens a file and closes it automatically.</li>
+    <li><strong>Modules:</strong> splitting a program across files and using <code>import</code>.</li>
+    <li><strong>Classes:</strong> the same idea as in Java, with lighter syntax.</li>
+    <li><strong>Tests:</strong> <code>unittest</code> runs checks automatically, so you notice when a change breaks something.</li>
+    <li><strong>Packages:</strong> <code>pip</code> and virtual environments, only when you need code that does not ship with Python.</li>
+  </ul>
+
+  <h3>Tasks</h3>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Dictionaries: count how often each word appears in a text file.</span></label></li>
+    <li><label><input type="checkbox"><span>Split the word counter into functions and move them into their own module.</span></label></li>
+    <li><label><input type="checkbox"><span>Write three or four <code>unittest</code> tests for the word-counting functions.</span></label></li>
+    <li><label><input type="checkbox"><span>Write a <code>TodoItem</code> class and compare it with your Java <code>Book</code> class.</span></label></li>
+    <li><label><input type="checkbox"><span>Capstone in Python: build the to-do app described below.</span></label></li>
+    <li><label><input type="checkbox"><span>Test the Python version with <code>unittest</code> or a written checklist.</span></label></li>
+    <li><label><input type="checkbox"><span>Capstone in C: build the same app, reusing ideas from your contact manager.</span></label></li>
+    <li><label><input type="checkbox"><span>Capstone in Java: build the same app, reusing ideas from your library manager.</span></label></li>
+    <li><label><input type="checkbox"><span>Run the same test checklist against all three versions.</span></label></li>
+    <li><label><input type="checkbox"><span>Write a README that answers the comparison questions below.</span></label></li>
+    <li><label><input type="checkbox"><span>Commit everything, and push to GitHub if you want an online backup.</span></label></li>
+    <li><label><input type="checkbox"><span>Choose your next direction.</span></label></li>
+  </ul>
+
+  <h3>Capstone requirements</h3>
+  <p>Each version of the to-do app lets a user:</p>
+  <ol>
+    <li>Add a task.</li>
+    <li>List tasks.</li>
+    <li>Mark a task complete.</li>
+    <li>Delete a task.</li>
+    <li>Close and reopen the program without losing tasks.</li>
+    <li>See a sensible message for an empty list or an invalid menu choice.</li>
+  </ol>
+  <p>The three versions do not need to share files or use the same storage format. A fixed maximum number of tasks is fine in C.</p>
+
+  <h3>Comparison questions for your README</h3>
+  <ul>
+    <li>Which version was shortest, and which took longest to write?</li>
+    <li>Which mistakes did each language catch before the program ran, and which appeared only while it was running?</li>
+    <li>How did each version store the task list and deal with memory?</li>
+    <li>Which would you pick for a quick script, for a large team project, and for a small device with little memory?</li>
+  </ul>
+
+  <h3>After the plan</h3>
+  <ul>
+    <li><strong>Data structures and algorithms:</strong> lists, trees, graphs, searching and sorting, with practice problems.</li>
+    <li><strong>Automation:</strong> Python scripts that handle repetitive tasks.</li>
+    <li><strong>Web development:</strong> Flask or Django.</li>
+    <li><strong>Data analysis:</strong> pandas.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Skills to practice in every phase</h2>
+  <h3>Debugging routine</h3>
+  <ol>
+    <li>Read the whole error message. It usually names the file and line.</li>
+    <li>Make the problem happen again with the smallest input you can.</li>
+    <li>Make one guess, change one thing, and run the program again.</li>
+    <li>Print values at key points to see what the program is really doing.</li>
+    <li>After 20&ndash;30 minutes without progress, take a break or ask for a hint and show what you tried.</li>
+  </ol>
+  <h3>Habits</h3>
+  <ul>
+    <li><strong>Plan in plain language:</strong> write the steps as comments before writing code.</li>
+    <li><strong>Test three ways:</strong> a normal input, an edge case such as an empty list, and an invalid input.</li>
+    <li><strong>Name things clearly:</strong> <code>seconds_in_a_day</code> says more than <code>x</code>.</li>
+    <li><strong>Commit often:</strong> save a version with Git whenever something works.</li>
+    <li><strong>Type the code yourself:</strong> looking up syntax is normal, but copying whole solutions teaches little.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Free resources</h2>
+  <p>Use the parts that match your current tasks. You do not need to finish every course.</p>
+  <ul>
+    <li><strong>Python:</strong> <a href="https://automatetheboringstuff.com/">Automate the Boring Stuff with Python</a></li>
+    <li><strong>C:</strong> <a href="https://cs50.harvard.edu/x/">Harvard CS50x</a>, especially the C-focused weeks</li>
+    <li><strong>Java:</strong> <a href="https://java-programming.mooc.fi/">University of Helsinki Java Programming</a></li>
+    <li><strong>Git:</strong> <a href="https://git-scm.com/book/en/v2">Pro Git</a></li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var KEY = 'planB-progress-v1';
+  var NOTE_KEY = 'planB-next-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.tasks input'));
+  var note = document.getElementById('next');
+  var saved = {};
+
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  try { note.value = localStorage.getItem(NOTE_KEY) || ''; } catch (e) {}
+
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round(done * 100 / boxes.length) : 0;
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('count').textContent =
+      done + ' of ' + boxes.length + ' tasks done (' + pct + '%)';
+  }
+
+  function store() {
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  boxes.forEach(function (box, i) {
+    box.checked = !!saved[i];
+    box.addEventListener('change', function () {
+      saved[i] = box.checked;
+      store();
+      update();
+    });
+  });
+
+  note.addEventListener('input', function () {
+    try { localStorage.setItem(NOTE_KEY, note.value); } catch (e) {}
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (!confirm('Clear all checkmarks?')) { return; }
+    saved = {};
+    boxes.forEach(function (box) { box.checked = false; });
+    store();
+    update();
+  });
+
+  document.getElementById('print').addEventListener('click', function () {
+    window.print();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
